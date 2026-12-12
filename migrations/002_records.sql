@@ -1,0 +1,1 @@
+CREATE TABLE attendance (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), owner_id TEXT NOT NULL, student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE, attendance_date DATE NOT NULL, status TEXT NOT NULL CHECK (status IN ('Present','Absent','Late')), UNIQUE(owner_id,student_id,attendance_date));
