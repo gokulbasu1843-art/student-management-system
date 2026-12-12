@@ -1,1 +1,0 @@
-CREATE TABLE exam_results (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), owner_id TEXT NOT NULL, student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE, exam_name TEXT NOT NULL, subject TEXT NOT NULL, marks NUMERIC(8,2) NOT NULL, total_marks NUMERIC(8,2) NOT NULL, exam_date DATE DEFAULT CURRENT_DATE);
