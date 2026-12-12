@@ -1,1 +1,0 @@
-CREATE TABLE fees (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), owner_id TEXT NOT NULL, student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE, amount NUMERIC(10,2) NOT NULL, paid_on DATE DEFAULT CURRENT_DATE, note TEXT);
