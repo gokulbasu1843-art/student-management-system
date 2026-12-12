@@ -1,1 +1,0 @@
-CREATE TABLE students (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), owner_id TEXT NOT NULL, name TEXT NOT NULL, roll_no TEXT, class_name TEXT, course TEXT, phone TEXT, guardian TEXT, address TEXT, dob DATE, created_at TIMESTAMPTZ DEFAULT now());
