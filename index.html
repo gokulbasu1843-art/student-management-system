@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student Management System</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+:root{--navy:#172554;--blue:#3157d5;--bg:#f4f6fb;--ink:#182230;--muted:#718096;--line:#e7ebf2;--white:#fff;--green:#0f9d75}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',Arial,sans-serif}.layout{display:flex;min-height:100vh}.side{width:245px;background:#111d42;color:white;padding:26px 18px;flex-shrink:0}.brand{font-size:19px;font-weight:800;padding:0 10px 28px}.brand span{color:#91a9ff}.navlabel{font-size:10px;letter-spacing:1.5px;color:#8995b6;padding:12px 12px}.nav button{display:flex;width:100%;border:0;background:transparent;color:#cbd3e7;padding:12px;border-radius:10px;text-align:left;font:600 14px inherit;cursor:pointer;margin:3px 0}.nav button.active,.nav button:hover{background:#263969;color:white}.nav button b{width:28px;color:#a9baff}.main{flex:1;min-width:0;padding:28px 34px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.top h1{font-size:25px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:6px}.user{background:white;border:1px solid var(--line);padding:9px 13px;border-radius:30px;font-size:12px;color:#526078}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 4px 18px #1c2d4d08}.stat small{color:var(--muted);font-weight:600}.stat strong{display:block;font-size:27px;margin-top:9px}.stat i{font-style:normal;color:var(--blue);font-size:12px}.panel{margin-bottom:18px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.panel h2{font-size:16px;margin:0}.btn{border:0;background:var(--blue);color:white;padding:10px 15px;border-radius:9px;font-weight:700;cursor:pointer}.btn.secondary{background:#edf1ff;color:var(--blue)}.btn.danger{background:#fff0f0;color:#c43b48}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}input,select{padding:11px 12px;border:1px solid #dce2ed;border-radius:9px;background:white;font:inherit;font-size:13px;min-width:0}input:focus,select:focus{outline:2px solid #dbe4ff;border-color:var(--blue)}.toolbar input{flex:1;min-width:190px}table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:#718096;background:#f8f9fc;font-size:11px;text-transform:uppercase;letter-spacing:.5px}th,td{padding:12px 10px;border-bottom:1px solid var(--line)}td{color:#344054}.empty{text-align:center;color:var(--muted);padding:30px}.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.formgrid input,.formgrid select{width:100%}.hidden{display:none!important}.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#e9f8f2;color:#087c59;font-size:11px;font-weight:700}.note{font-size:12px;color:var(--muted);margin-top:10px}.mobilehead{display:none}
+@media(max-width:850px){.side{width:205px}.main{padding:22px 18px}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){.layout{display:block}.side{width:100%;padding:15px}.brand{padding:0 8px 12px}.nav{display:flex;overflow:auto;gap:5px}.navlabel{display:none}.nav button{white-space:nowrap;width:auto;padding:9px 11px}.nav button b{display:none}.main{padding:18px 13px}.top h1{font-size:21px}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:22px}.formgrid{grid-template-columns:1fr 1fr}.panel{padding:14px;overflow:auto}table{min-width:620px}}
+</style></head><body><div class="layout"><aside class="side"><div class="brand">Student Management System 🎓</div><div class="navlabel">MAIN MENU</div><nav class="nav"><button class="active" data-tab="dashboard"><b>⌂</b> Dashboard</button><button data-tab="students"><b>♙</b> Students</button><button data-tab="attendance"><b>✓</b> Attendance</button><button data-tab="fees"><b>₹</b> Fees</button><button data-tab="exams"><b>▤</b> Exam Results</button></nav><div class="navlabel">ACCOUNT</div><nav class="nav"><button id="logout"><b>↪</b> Sign out</button></nav></aside><main class="main"><header class="top"><div><h1 id="heading">Dashboard</h1><div class="sub">School & Institute Management</div></div><div class="user" id="userEmail">Loading account…</div></header>
+<section id="dashboard" class="view"><div class="stats"><div class="stat"><small>Total Students</small><strong id="totalStudents">0</strong><i>Registered students</i></div><div class="stat"><small>Present Today</small><strong id="presentToday">0</strong><i>Attendance records</i></div><div class="stat"><small>Fees Collected</small><strong id="totalFees">₹0</strong><i>Total recorded</i></div><div class="stat"><small>Exam Entries</small><strong id="totalExams">0</strong><i>Results saved</i></div></div><div class="panel"><div class="panelhead"><h2>Recent Students</h2><button class="btn secondary" onclick="showTab('students')">View all</button></div><div id="recentTable"></div></div></section>
+<section id="students" class="view hidden"><div class="panel"><div class="panelhead"><h2>Add New Student</h2><span class="badge">Student Registry</span></div><form id="studentForm"><div class="formgrid"><input name="name" placeholder="Student full name *" required><input name="roll_no" placeholder="Roll number"><input name="class_name" placeholder="Class (e.g. Class V)"><input name="course" placeholder="Course / Stream"><input name="phone" placeholder="Phone number"><input name="guardian" placeholder="Parent / Guardian"><input name="dob" type="date" aria-label="Date of birth"><input name="address" placeholder="Address"></div><p><button class="btn">Save Student</button></p></form></div><div class="panel"><div class="panelhead"><h2>Student List</h2><button class="btn secondary" onclick="loadAll()">↻ Refresh</button></div><div class="toolbar"><input id="studentSearch" placeholder="Search by name, roll no, class…"></div><div id="studentsTable"></div></div></section>
+<section id="attendance" class="view hidden"><div class="panel"><div class="panelhead"><h2>Mark Attendance</h2></div><form id="attendanceForm"><div class="formgrid"><select name="student_id" class="studentOptions" required><option value="">Select student</option></select><input name="attendance_date" type="date" required><select name="status"><option>Present</option><option>Absent</option><option>Late</option></select></div><p><button class="btn">Save Attendance</button></p></form></div><div class="panel"><h2>Attendance Records</h2><div id="attendanceTable"></div></div></section>
+<section id="fees" class="view hidden"><div class="panel"><div class="panelhead"><h2>Record Fee Payment</h2></div><form id="feesForm"><div class="formgrid"><select name="student_id" class="studentOptions" required><option value="">Select student</option></select><input name="amount" type="number" min="1" step="0.01" placeholder="Amount (₹)" required><input name="paid_on" type="date"><input name="note" placeholder="Payment note / receipt no"></div><p><button class="btn">Save Payment</button></p></form></div><div class="panel"><h2>Fee Payments</h2><div id="feesTable"></div></div></section>
+<section id="exams" class="view hidden"><div class="panel"><div class="panelhead"><h2>Add Exam Result</h2></div><form id="examsForm"><div class="formgrid"><select name="student_id" class="studentOptions" required><option value="">Select student</option></select><input name="exam_name" placeholder="Exam name" required><input name="subject" placeholder="Subject" required><input name="marks" type="number" min="0" step="0.5" placeholder="Marks obtained" required><input name="total_marks" type="number" min="1" placeholder="Total marks" required><input name="exam_date" type="date"></div><p><button class="btn">Save Result</button></p></form></div><div class="panel"><h2>Exam Results</h2><div id="examsTable"></div></div></section>
+<div class="note">Student Management System • Keep student information accurate and up to date.</div></main></div><div id="authScreen" class="authscreen">
+  <div class="authcard">
+    <div class="authlogo">🎓</div><h1>Student Management System</h1>
+    <p class="sub">Sign in to manage your school records</p>
+    <form id="authForm">
+      <input id="authEmail" type="email" placeholder="Email address" autocomplete="email" required>
+      <input id="authPassword" type="password" placeholder="Password (minimum 6 characters)" autocomplete="current-password" required>
+      <button class="btn" id="authSubmit" type="submit">Sign in</button>
+    </form>
+    <p id="authError" class="autherror"></p>
+    <button class="authlink" id="toggleAuth" type="button">New user? Create an account</button>
+  </div>
+</div>
+<style>
+.authscreen{position:fixed;inset:0;background:#f4f6fb;display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000}.authcard{background:white;border:1px solid #e7ebf2;border-radius:18px;padding:30px;width:min(420px,100%);box-shadow:0 12px 40px #17255414;text-align:center}.authlogo{font-size:38px}.authcard h1{font-size:21px;margin:8px 0}.authcard form{display:grid;gap:12px;margin-top:22px}.authcard input{width:100%}.authcard .btn{width:100%}.autherror{color:#c43b48;font-size:13px;min-height:18px}.authlink{border:0;background:none;color:#3157d5;font-weight:700;cursor:pointer}.layout{display:none}.authscreen.hidden{display:none}.layout.ready{display:flex}
+@media(max-width:620px){
+  .layout.ready{display:block;width:100%;min-height:100vh}
+  .side{width:100%;max-width:100%;padding:14px 12px}
+  .brand{font-size:17px;padding:0 6px 12px}
+  .nav{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;max-width:100%;-webkit-overflow-scrolling:touch}
+  .nav button{flex:0 0 auto}
+  .main{display:block;width:100%;max-width:100%;min-width:0;padding:16px 12px}
+  .top{align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .user{max-width:100%;overflow-wrap:anywhere}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .formgrid{grid-template-columns:minmax(0,1fr)}
+  .panel{min-width:0;max-width:100%}
+  .toolbar input{min-width:0;width:100%}
+}
+</style>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, addDoc, setDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDf6bjJI8Q-fsvoVQ2dsWPmGMcqc7_5Eg4",
+  authDomain: "students-management-syst-ffaf1.firebaseapp.com",
+  projectId: "students-management-syst-ffaf1",
+  storageBucket: "students-management-syst-ffaf1.firebasestorage.app",
+  messagingSenderId: "878500116011",
+  appId: "1:878500116011:web:cd1b7f1f3bd3ee17bc5c6e"
+};
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let currentUser=null, signupMode=false;
+let data={students:[],attendance:[],fees:[],exams:[]};
+const today=new Date().toISOString().slice(0,10);
+document.querySelectorAll('input[type=date]').forEach(x=>x.value=today);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function money(v){return "₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:2});}
+function showTab(t){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));$(t).classList.remove("hidden");document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===t));$("heading").textContent=({dashboard:"Dashboard",students:"Students",attendance:"Attendance",fees:"Fees",exams:"Exam Results"})[t];}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function userCollection(type){return collection(db,"users",currentUser.uid,type);}
+async function getRecords(type){const snap=await getDocs(query(userCollection(type),orderBy("createdAt","desc")));return snap.docs.map(d=>({id:d.id,...d.data()}));}
+async function loadAll(){
+  data.students=await getRecords("students");
+  data.attendance=await getRecords("attendance");
+  data.fees=await getRecords("fees");
+  data.exams=await getRecords("exams");
+  for(const type of ["attendance","fees","exams"]){data[type]=data[type].map(r=>({...r,name:data.students.find(s=>s.id===r.student_id)?.name||"Deleted student",roll_no:data.students.find(s=>s.id===r.student_id)?.roll_no||""}));}
+  render();
+}
+function table(rows,cols,type){if(!rows.length)return '<div class="empty">No records yet.</div>';return '<table><thead><tr>'+cols.map(c=>'<th>'+c[1]+'</th>').join("")+'<th>Action</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+c[2](r)+'</td>').join("")+'<td><button class="btn danger" data-delete="'+type+'" data-id="'+esc(r.id)+'">Delete</button></td></tr>').join("")+'</tbody></table>';}
+function studentRows(rows){return table(rows,[["students","Student",r=>'<b>'+esc(r.name)+'</b>'],["x","Roll No",r=>esc(r.roll_no)],["x","Class / Course",r=>esc(r.class_name||r.course)],["x","Phone",r=>esc(r.phone)],["x","Guardian",r=>esc(r.guardian)]],"students");}
+function render(){
+  $("totalStudents").textContent=data.students.length;
+  $("presentToday").textContent=data.attendance.filter(x=>x.attendance_date===today&&x.status==="Present").length;
+  $("totalFees").textContent=money(data.fees.reduce((a,x)=>a+Number(x.amount),0));
+  $("totalExams").textContent=data.exams.length;
+  $("studentsTable").innerHTML=studentRows(data.students);
+  $("recentTable").innerHTML=studentRows(data.students.slice(0,5));
+  $("attendanceTable").innerHTML=table(data.attendance,[["attendance","Student",r=>esc(r.name)],["x","Date",r=>esc(r.attendance_date)],["x","Status",r=>esc(r.status)]],"attendance");
+  $("feesTable").innerHTML=table(data.fees,[["fees","Student",r=>esc(r.name)],["x","Amount",r=>money(r.amount)],["x","Paid on",r=>esc(r.paid_on)],["x","Note",r=>esc(r.note)]],"fees");
+  $("examsTable").innerHTML=table(data.exams,[["exams","Student",r=>esc(r.name)],["x","Exam",r=>esc(r.exam_name)],["x","Subject",r=>esc(r.subject)],["x","Marks",r=>esc(r.marks)+" / "+esc(r.total_marks)],["x","Date",r=>esc(r.exam_date)]],"exams");
+  document.querySelectorAll(".studentOptions").forEach(s=>{const val=s.value;s.innerHTML='<option value="">Select student</option>'+data.students.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' — '+esc(x.roll_no)+'</option>').join("");s.value=val;});
+}
+async function saveRecord(type,values){const payload={...values,createdAt:serverTimestamp()};await addDoc(userCollection(type),payload);}
+async function removeRecord(id,type){if(!confirm("Delete this record?"))return;await deleteDoc(doc(db,"users",currentUser.uid,type,id));await loadAll();}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(b)removeRecord(b.dataset.id,b.dataset.delete).catch(err=>alert(err.message));});
+function submitForm(id,type){$(id).onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target));try{
+  if(type==="students"&&!b.name.trim())throw Error("Student name required");
+  if(type==="attendance"&&!b.attendance_date)throw Error("Please select attendance date");
+  if(type==="fees"&&Number(b.amount)<=0)throw Error("Enter a valid fee amount");
+  if(type==="exams"&&(Number(b.total_marks)<=0||Number(b.marks)<0||Number(b.marks)>Number(b.total_marks)))throw Error("Enter valid marks and total marks");
+  if(type==="students"){b.dob=b.dob||"";} if(type==="attendance"){b.status=b.status||"Present";} if(type==="fees"){b.amount=Number(b.amount);b.paid_on=b.paid_on||today;} if(type==="exams"){b.marks=Number(b.marks);b.total_marks=Number(b.total_marks);b.exam_date=b.exam_date||today;}
+  await saveRecord(type,b);e.target.reset();document.querySelectorAll('input[type=date]').forEach(x=>x.value=today);await loadAll();alert("Saved successfully!");
+ }catch(err){console.error(err);alert(err.message||"Could not save record. Check Firestore rules.");}};}
+submitForm("studentForm","students");submitForm("attendanceForm","attendance");submitForm("feesForm","fees");submitForm("examsForm","exams");
+$("studentSearch").oninput=e=>{const q=e.target.value.toLowerCase();$("studentsTable").innerHTML=studentRows(data.students.filter(x=>[x.name,x.roll_no,x.class_name,x.course].join(" ").toLowerCase().includes(q)));};
+$("logout").onclick=async()=>{await signOut(auth);};
+$("toggleAuth").onclick=()=>{signupMode=!signupMode;$("authSubmit").textContent=signupMode?"Create account":"Sign in";$("toggleAuth").textContent=signupMode?"Already have an account? Sign in":"New user? Create an account";$("authError").textContent="";};
+$("authForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="";$("authSubmit").disabled=true;try{const email=$("authEmail").value.trim(),password=$("authPassword").value;if(signupMode)await createUserWithEmailAndPassword(auth,email,password);else await signInWithEmailAndPassword(auth,email,password);}catch(err){$("authError").textContent=err.message.replace("Firebase: ","");}finally{$("authSubmit").disabled=false;}};
+onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("authScreen").classList.add("hidden");document.querySelector(".layout").classList.add("ready");$("userEmail").textContent=user.email||"Signed in";try{await loadAll();}catch(err){console.error(err);alert("Could not load records. Please check Firestore Security Rules.");}}else{$("authScreen").classList.remove("hidden");document.querySelector(".layout").classList.remove("ready");}});
+</script></body></html>
