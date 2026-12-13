@@ -83,7 +83,7 @@ async function loadAll(){
   render();
 }
 function table(rows,cols,type){if(!rows.length)return '<div class="empty">No records yet.</div>';return '<table><thead><tr>'+cols.map(c=>'<th>'+c[1]+'</th>').join("")+'<th>Action</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+c[2](r)+'</td>').join("")+'<td><button class="btn danger" data-delete="'+type+'" data-id="'+esc(r.id)+'">Delete</button></td></tr>').join("")+'</tbody></table>';}
-function studentRows(rows){return table(rows,[["students","Student",r=>'<b>'+esc(r.name)+'</b>'],["x","Roll No",r=>esc(r.roll_no)],["x","Class",r=>esc(displayClass(r.class_name))],["x","Subject",r=>esc(r.subject)],["x","Course / Stream",r=>esc(r.course)],["x","Phone",r=>esc(r.phone)],["x","Guardian",r=>esc(r.guardian)]],"students");}
+function studentRows(rows){return table(rows,[["students","Student",r=>'<b>'+esc(r.name)+'</b>'],["x","Roll No",r=>esc(r.roll_no)],["x","Class",r=>esc(displayClass(r.class_name))],["x","Course / Stream",r=>esc(r.course)],["x","Phone",r=>esc(r.phone)],["x","Guardian",r=>esc(r.guardian)]],"students");}
 function render(){
   $("totalStudents").textContent=data.students.length;
   $("presentToday").textContent=data.attendance.filter(x=>x.attendance_date===today&&x.status==="Present").length;
