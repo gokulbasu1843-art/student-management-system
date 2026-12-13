@@ -20,3 +20,6 @@ The included rules isolate each user's records under `users/{uid}/...`. They are
 
 ## Notes
 Excel and PDF export use SheetJS and jsPDF libraries loaded from public CDNs, so exports require an internet connection. Class and subject records are stored in the signed-in user's Firestore collections.
+
+
+Student registration now accepts a manually typed Class, Subject, and Course / Stream. The Student List displays Class, Subject, and Course / Stream as separate columns.
