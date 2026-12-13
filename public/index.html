@@ -14,7 +14,7 @@
     <div class="authlogo">🎓</div><h1>Student Management System</h1>
     <p class="sub">Sign in to manage your school records</p>
     <form id="authForm">
-      <input id="authEmail" type="email" placeholder="Email address" autocomplete="email" required>
+      <input id="authEmail" type="email" placeholder="Email address" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
       <input id="authPassword" type="password" placeholder="Password (minimum 6 characters)" autocomplete="current-password" required>
       <button class="btn" id="authSubmit" type="submit">Sign in</button>
     </form>
@@ -158,6 +158,38 @@ window.downloadAttendancePDF=(type)=>{window.attendanceShareType=type;const x=at
 ["attendanceShareDate","attendanceShareClass"].forEach(id=>$(id).addEventListener("change",renderAttendanceShare));
 $("logout").onclick=async()=>{await signOut(auth);};
 $("toggleAuth").onclick=()=>{signupMode=!signupMode;$("authSubmit").textContent=signupMode?"Create account":"Sign in";$("toggleAuth").textContent=signupMode?"Already have an account? Sign in":"New user? Create an account";$("authError").textContent="";};
-$("authForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="";$("authSubmit").disabled=true;try{const email=$("authEmail").value.trim(),password=$("authPassword").value;if(signupMode)await createUserWithEmailAndPassword(auth,email,password);else await signInWithEmailAndPassword(auth,email,password);}catch(err){$("authError").textContent=err.message.replace("Firebase: ","");}finally{$("authSubmit").disabled=false;}};
+$("authForm").onsubmit=async e=>{
+  e.preventDefault();
+  const emailInput=$("authEmail"), passwordInput=$("authPassword"), submit=$("authSubmit"), errorBox=$("authError");
+  const email=emailInput.value.trim(), password=passwordInput.value;
+  errorBox.textContent="";
+  if(!email || !password){errorBox.textContent="Please enter your email and password.";return;}
+  submit.disabled=true;
+  submit.textContent=signupMode?"Creating account...":"Signing in...";
+  try{
+    if(signupMode) await createUserWithEmailAndPassword(auth,email,password);
+    else await signInWithEmailAndPassword(auth,email,password);
+  }catch(err){
+    const messages={
+      "auth/invalid-email":"Please enter a valid email address.",
+      "auth/user-not-found":"No account found with this email. Choose Create an account if you are new.",
+      "auth/wrong-password":"Incorrect password. Please try again.",
+      "auth/invalid-credential":"Email or password is incorrect. Please check and try again.",
+      "auth/email-already-in-use":"This email already has an account. Please sign in.",
+      "auth/weak-password":"Password must contain at least 6 characters.",
+      "auth/too-many-requests":"Too many attempts. Please wait and try again.",
+      "auth/unauthorized-domain":"This website domain is not authorized in Firebase Authentication settings.",
+      "auth/network-request-failed":"Network error. Check your internet connection and try again.",
+      "auth/operation-not-allowed":"Email/Password sign-in is not enabled in Firebase Authentication."
+    };
+    errorBox.textContent=messages[err.code] || (err.message||"Sign in failed. Please try again.").replace("Firebase: ","");
+    emailInput.value=email;
+    passwordInput.value="";
+    passwordInput.focus();
+  }finally{
+    submit.disabled=false;
+    submit.textContent=signupMode?"Create account":"Sign in";
+  }
+};
 onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("authScreen").classList.add("hidden");document.querySelector(".layout").classList.add("ready");$("userEmail").textContent=user.email||"Signed in";try{await loadAll();}catch(err){console.error(err);alert("Could not load records. Please check Firestore Security Rules.");}}else{$("authScreen").classList.remove("hidden");document.querySelector(".layout").classList.remove("ready");}});
 </script></body></html>
