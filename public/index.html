@@ -8,23 +8,84 @@
 <section id="attendance" class="view hidden"><div class="panel"><div class="panelhead"><h2>Mark Attendance</h2></div><form id="attendanceForm"><div class="formgrid"><select name="student_id" class="studentOptions" required><option value="">Select student</option></select><input name="attendance_date" type="date" required><select name="status"><option>Present</option><option>Absent</option><option>Late</option></select></div><p><button class="btn">Save Attendance</button></p></form></div><div class="panel"><h2>Attendance Records</h2><div id="attendanceTable"></div></div></section>
 <section id="fees" class="view hidden"><div class="panel"><div class="panelhead"><h2>Record Fee Payment</h2></div><form id="feesForm"><div class="formgrid"><select name="student_id" class="studentOptions" required><option value="">Select student</option></select><input name="amount" type="number" min="1" step="0.01" placeholder="Amount (₹)" required><input name="paid_on" type="date"><input name="note" placeholder="Payment note / receipt no"></div><p><button class="btn">Save Payment</button></p></form></div><div class="panel"><h2>Fee Payments</h2><div id="feesTable"></div></div></section>
 <section id="exams" class="view hidden"><div class="panel"><div class="panelhead"><h2>Add Exam Result</h2></div><form id="examsForm"><div class="formgrid"><select name="student_id" class="studentOptions" required><option value="">Select student</option></select><input name="exam_name" placeholder="Exam name" required><input name="subject" placeholder="Subject" required><input name="marks" type="number" min="0" step="0.5" placeholder="Marks obtained" required><input name="total_marks" type="number" min="1" placeholder="Total marks" required><input name="exam_date" type="date"></div><p><button class="btn">Save Result</button></p></form></div><div class="panel"><h2>Exam Results</h2><div id="examsTable"></div></div></section>
-<div class="note">Student Management System • Keep student information accurate and up to date.</div></main></div><script>
-const API="/api/records";let data={students:[],attendance:[],fees:[],exams:[]};
+<div class="note">Student Management System • Keep student information accurate and up to date.</div></main></div><div id="authScreen" class="authscreen">
+  <div class="authcard">
+    <div class="authlogo">🎓</div><h1>Student Management System</h1>
+    <p class="sub">Sign in to manage your school records</p>
+    <form id="authForm">
+      <input id="authEmail" type="email" placeholder="Email address" autocomplete="email" required>
+      <input id="authPassword" type="password" placeholder="Password (minimum 6 characters)" autocomplete="current-password" required>
+      <button class="btn" id="authSubmit" type="submit">Sign in</button>
+    </form>
+    <p id="authError" class="autherror"></p>
+    <button class="authlink" id="toggleAuth" type="button">New user? Create an account</button>
+  </div>
+</div>
+<style>
+.authscreen{position:fixed;inset:0;background:#f4f6fb;display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000}.authcard{background:white;border:1px solid #e7ebf2;border-radius:18px;padding:30px;width:min(420px,100%);box-shadow:0 12px 40px #17255414;text-align:center}.authlogo{font-size:38px}.authcard h1{font-size:21px;margin:8px 0}.authcard form{display:grid;gap:12px;margin-top:22px}.authcard input{width:100%}.authcard .btn{width:100%}.autherror{color:#c43b48;font-size:13px;min-height:18px}.authlink{border:0;background:none;color:#3157d5;font-weight:700;cursor:pointer}.layout{display:none}.authscreen.hidden{display:none}.layout.ready{display:flex}
+</style>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, addDoc, setDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDf6bjJI8Q-fsvoVQ2dsWPmGMcqc7_5Eg4",
+  authDomain: "students-management-syst-ffaf1.firebaseapp.com",
+  projectId: "students-management-syst-ffaf1",
+  storageBucket: "students-management-syst-ffaf1.firebasestorage.app",
+  messagingSenderId: "878500116011",
+  appId: "1:878500116011:web:cd1b7f1f3bd3ee17bc5c6e"
+};
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let currentUser=null, signupMode=false;
+let data={students:[],attendance:[],fees:[],exams:[]};
 const today=new Date().toISOString().slice(0,10);
 document.querySelectorAll('input[type=date]').forEach(x=>x.value=today);
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function money(v){return "₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:2});}
-function showTab(t){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));document.getElementById(t).classList.remove("hidden");document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===t));document.getElementById("heading").textContent=({dashboard:"Dashboard",students:"Students",attendance:"Attendance",fees:"Fees",exams:"Exam Results"})[t];}
+function showTab(t){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));$(t).classList.remove("hidden");document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===t));$("heading").textContent=({dashboard:"Dashboard",students:"Students",attendance:"Attendance",fees:"Fees",exams:"Exam Results"})[t];}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-async function request(type,method="GET",body){const url=API+"?type="+type;const r=await fetch(url,{method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify({...body,type}):undefined});if(r.status===401){location.href="/login?next=/";throw Error("Please sign in");}const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d;}
-function table(rows,cols){if(!rows.length)return '<div class="empty">No records yet.</div>';return '<table><thead><tr>'+cols.map(c=>'<th>'+c[1]+'</th>').join("")+'<th>Action</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+c[2](r)+'</td>').join("")+'<td><button class="btn danger" onclick="removeRecord(\''+r.id+'\',\''+cols[0][0]+'\')">Delete</button></td></tr>').join("")+'</tbody></table>';}
-function studentRows(rows){return table(rows,[["students","Student",r=>'<b>'+esc(r.name)+'</b>'],["x","Roll No",r=>esc(r.roll_no)],["x","Class / Course",r=>esc(r.class_name||r.course)],["x","Phone",r=>esc(r.phone)],["x","Guardian",r=>esc(r.guardian)]]);}
-function render(){document.getElementById("totalStudents").textContent=data.students.length;document.getElementById("presentToday").textContent=data.attendance.filter(x=>x.attendance_date===today&&x.status==="Present").length;document.getElementById("totalFees").textContent=money(data.fees.reduce((a,x)=>a+Number(x.amount),0));document.getElementById("totalExams").textContent=data.exams.length;document.getElementById("studentsTable").innerHTML=studentRows(data.students);document.getElementById("recentTable").innerHTML=studentRows(data.students.slice(0,5));document.getElementById("attendanceTable").innerHTML=table(data.attendance,[["attendance","Student",r=>esc(r.name)],["x","Date",r=>esc(r.attendance_date)],["x","Status",r=>esc(r.status)]]);document.getElementById("feesTable").innerHTML=table(data.fees,[["fees","Student",r=>esc(r.name)],["x","Amount",r=>money(r.amount)],["x","Paid on",r=>esc(r.paid_on)],["x","Note",r=>esc(r.note)]]);document.getElementById("examsTable").innerHTML=table(data.exams,[["exams","Student",r=>esc(r.name)],["x","Exam",r=>esc(r.exam_name)],["x","Subject",r=>esc(r.subject)],["x","Marks",r=>esc(r.marks)+" / "+esc(r.total_marks)],["x","Date",r=>esc(r.exam_date)]]);document.querySelectorAll(".studentOptions").forEach(s=>{const val=s.value;s.innerHTML='<option value="">Select student</option>'+data.students.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' — '+esc(x.roll_no)+'</option>').join("");s.value=val;});}
-async function loadAll(){for(const k of Object.keys(data))data[k]=await request(k);render();}
-async function removeRecord(id,type){if(!confirm("Delete this record?"))return;await request(type,"DELETE",{id});await loadAll();}
-async function submitForm(id,type){document.getElementById(id).onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target));try{await request(type,"POST",b);e.target.reset();document.querySelectorAll('input[type=date]').forEach(x=>x.value=today);await loadAll();alert("Saved successfully!");}catch(err){alert(err.message);}};}
+function userCollection(type){return collection(db,"users",currentUser.uid,type);}
+async function getRecords(type){const snap=await getDocs(query(userCollection(type),orderBy("createdAt","desc")));return snap.docs.map(d=>({id:d.id,...d.data()}));}
+async function loadAll(){
+  data.students=await getRecords("students");
+  data.attendance=await getRecords("attendance");
+  data.fees=await getRecords("fees");
+  data.exams=await getRecords("exams");
+  for(const type of ["attendance","fees","exams"]){data[type]=data[type].map(r=>({...r,name:data.students.find(s=>s.id===r.student_id)?.name||"Deleted student",roll_no:data.students.find(s=>s.id===r.student_id)?.roll_no||""}));}
+  render();
+}
+function table(rows,cols,type){if(!rows.length)return '<div class="empty">No records yet.</div>';return '<table><thead><tr>'+cols.map(c=>'<th>'+c[1]+'</th>').join("")+'<th>Action</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+c[2](r)+'</td>').join("")+'<td><button class="btn danger" data-delete="'+type+'" data-id="'+esc(r.id)+'">Delete</button></td></tr>').join("")+'</tbody></table>';}
+function studentRows(rows){return table(rows,[["students","Student",r=>'<b>'+esc(r.name)+'</b>'],["x","Roll No",r=>esc(r.roll_no)],["x","Class / Course",r=>esc(r.class_name||r.course)],["x","Phone",r=>esc(r.phone)],["x","Guardian",r=>esc(r.guardian)]],"students");}
+function render(){
+  $("totalStudents").textContent=data.students.length;
+  $("presentToday").textContent=data.attendance.filter(x=>x.attendance_date===today&&x.status==="Present").length;
+  $("totalFees").textContent=money(data.fees.reduce((a,x)=>a+Number(x.amount),0));
+  $("totalExams").textContent=data.exams.length;
+  $("studentsTable").innerHTML=studentRows(data.students);
+  $("recentTable").innerHTML=studentRows(data.students.slice(0,5));
+  $("attendanceTable").innerHTML=table(data.attendance,[["attendance","Student",r=>esc(r.name)],["x","Date",r=>esc(r.attendance_date)],["x","Status",r=>esc(r.status)]],"attendance");
+  $("feesTable").innerHTML=table(data.fees,[["fees","Student",r=>esc(r.name)],["x","Amount",r=>money(r.amount)],["x","Paid on",r=>esc(r.paid_on)],["x","Note",r=>esc(r.note)]],"fees");
+  $("examsTable").innerHTML=table(data.exams,[["exams","Student",r=>esc(r.name)],["x","Exam",r=>esc(r.exam_name)],["x","Subject",r=>esc(r.subject)],["x","Marks",r=>esc(r.marks)+" / "+esc(r.total_marks)],["x","Date",r=>esc(r.exam_date)]],"exams");
+  document.querySelectorAll(".studentOptions").forEach(s=>{const val=s.value;s.innerHTML='<option value="">Select student</option>'+data.students.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' — '+esc(x.roll_no)+'</option>').join("");s.value=val;});
+}
+async function saveRecord(type,values){const payload={...values,createdAt:serverTimestamp()};await addDoc(userCollection(type),payload);}
+async function removeRecord(id,type){if(!confirm("Delete this record?"))return;await deleteDoc(doc(db,"users",currentUser.uid,type,id));await loadAll();}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(b)removeRecord(b.dataset.id,b.dataset.delete).catch(err=>alert(err.message));});
+function submitForm(id,type){$(id).onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target));try{
+  if(type==="students"&&!b.name.trim())throw Error("Student name required");
+  if(type==="attendance"&&!b.attendance_date)throw Error("Please select attendance date");
+  if(type==="fees"&&Number(b.amount)<=0)throw Error("Enter a valid fee amount");
+  if(type==="exams"&&(Number(b.total_marks)<=0||Number(b.marks)<0||Number(b.marks)>Number(b.total_marks)))throw Error("Enter valid marks and total marks");
+  if(type==="students"){b.dob=b.dob||"";} if(type==="attendance"){b.status=b.status||"Present";} if(type==="fees"){b.amount=Number(b.amount);b.paid_on=b.paid_on||today;} if(type==="exams"){b.marks=Number(b.marks);b.total_marks=Number(b.total_marks);b.exam_date=b.exam_date||today;}
+  await saveRecord(type,b);e.target.reset();document.querySelectorAll('input[type=date]').forEach(x=>x.value=today);await loadAll();alert("Saved successfully!");
+ }catch(err){console.error(err);alert(err.message||"Could not save record. Check Firestore rules.");}};}
 submitForm("studentForm","students");submitForm("attendanceForm","attendance");submitForm("feesForm","fees");submitForm("examsForm","exams");
-document.getElementById("studentSearch").oninput=e=>{const q=e.target.value.toLowerCase();document.getElementById("studentsTable").innerHTML=studentRows(data.students.filter(x=>[x.name,x.roll_no,x.class_name,x.course].join(" ").toLowerCase().includes(q)));};
-document.getElementById("logout").onclick=async()=>{await hatchable.auth.signOut();location.href="/login";};
-(async()=>{try{const s=await hatchable.auth.getSession();if(!s?.user){location.href="/login?next=/";return;}document.getElementById("userEmail").textContent=s.user.email||"Signed in";await loadAll();}catch(e){console.error(e);}})();
+$("studentSearch").oninput=e=>{const q=e.target.value.toLowerCase();$("studentsTable").innerHTML=studentRows(data.students.filter(x=>[x.name,x.roll_no,x.class_name,x.course].join(" ").toLowerCase().includes(q)));};
+$("logout").onclick=async()=>{await signOut(auth);};
+$("toggleAuth").onclick=()=>{signupMode=!signupMode;$("authSubmit").textContent=signupMode?"Create account":"Sign in";$("toggleAuth").textContent=signupMode?"Already have an account? Sign in":"New user? Create an account";$("authError").textContent="";};
+$("authForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="";$("authSubmit").disabled=true;try{const email=$("authEmail").value.trim(),password=$("authPassword").value;if(signupMode)await createUserWithEmailAndPassword(auth,email,password);else await signInWithEmailAndPassword(auth,email,password);}catch(err){$("authError").textContent=err.message.replace("Firebase: ","");}finally{$("authSubmit").disabled=false;}};
+onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("authScreen").classList.add("hidden");document.querySelector(".layout").classList.add("ready");$("userEmail").textContent=user.email||"Signed in";try{await loadAll();}catch(err){console.error(err);alert("Could not load records. Please check Firestore Security Rules.");}}else{$("authScreen").classList.remove("hidden");document.querySelector(".layout").classList.remove("ready");}});
 </script></body></html>
